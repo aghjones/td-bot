@@ -1,0 +1,173 @@
+on: [push]
+name: CI
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+    test:
+      runs-on: ubuntu-latest
+      permissions:
+        contents: read
+        checks: write
+        pull-requests: write
+      outputs:
+        coverage: ${{ steps.coverage.outputs.total }}
+
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: Install Python 3
+          uses: actions/setup-python@v5
+          with:
+            python-version: ${{ env.PYTHON_VERSION }}
+
+        - name: Install dependencies
+          run: |
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+
+        - name: Run unit tests and check coverage
+          run: make coverage
+
+        - name: Read total coverage
+          id: coverage
+          run: echo "total=$(python -m coverage report --format=total)" >> "$GITHUB_OUTPUT"
+
+        - name: Publish Unit Test Results
+          uses: EnricoMi/publish-unit-test-result-action@v2.17.1
+          with:
+            files: ./results.xml
+
+    # Publish the result for the README badge to the "badges" branch.
+    coverage-badge:
+      needs: test
+      if: github.ref == 'refs/heads/main'
+      runs-on: ubuntu-latest
+      permissions:
+        contents: write
+
+      steps:
+        - name: Publish coverage badge
+          env:
+            COVERAGE: ${{ needs.test.outputs.coverage }}
+            GH_TOKEN: ${{ github.token }}
+          run: |
+            if [ "$COVERAGE" -ge 90 ]; then color=brightgreen
+            elif [ "$COVERAGE" -ge 75 ]; then color=yellow
+            else color=red; fi
+            git init -q badge
+            cd badge
+            echo "{\"schemaVersion\":1,\"label\":\"coverage\",\"message\":\"$COVERAGE%\",\"color\":\"$color\"}" > coverage.json
+            git add coverage.json
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -q -m "Update coverage badge"
+            git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" HEAD:badges
+
+    lint:
+      runs-on: ubuntu-latest
+
+      steps:
+        - uses: actions/checkout@v4
+
+        - name: Install Python 3
+          uses: actions/setup-python@v5
+          with:
+            python-version: ${{ env.PYTHON_VERSION }}
+
+        - name: Install dependencies
+          run: |
+            python -m pip install --upgrade pip
+            pip install -r requirements.txt
+
+        - name: Lint all src files
+          run: make lint
+
+    analyze:
+        runs-on: ubuntu-latest
+
+        steps:
+          - uses: actions/checkout@v4
+
+          - name: Install Python 3
+            uses: actions/setup-python@v5
+            with:
+              python-version: ${{ env.PYTHON_VERSION }}
+
+          - name: Install dependencies
+            run: |
+              python -m pip install --upgrade pip
+              pip install -r requirements.txt
+
+          - name: Perform static analysis on all src files
+            run: make analyze
+
+    docker-test:
+        runs-on: ubuntu-latest
+
+        steps:
+          - uses: actions/checkout@v4
+
+          - name: Smoke test the production image
+            run: make docker-test
+
+    build:
+        needs: [test, lint, analyze, docker-test]
+        runs-on: ubuntu-latest
+        permissions:
+          contents: read
+          packages: write
+        steps:
+
+        - uses: actions/checkout@v4
+
+        - name: Record the version
+          run: echo "$GITHUB_SHA" > VERSION
+
+        - name: Set up Docker Buildx
+          uses: docker/setup-buildx-action@v3
+
+        - name: Log in to GitHub container registry
+          uses: docker/login-action@v3
+          with:
+            registry: ghcr.io
+            username: ${{ github.actor }}
+            password: ${{ github.token }}
+
+        - name: Lowercase the repo name and username
+          run: echo "REPO=${GITHUB_REPOSITORY,,}" >>${GITHUB_ENV}
+
+        - name: Build and push container image to registry
+          uses: docker/build-push-action@v6
+          with:
+            context: .
+            push: true
+            tags: ghcr.io/${{ env.REPO }}:${{ github.sha }}
+            file: ./Dockerfile
+
+    # Deploys to the container service "nfl-bot" once the repository variable DEPLOY_TARGET is
+    # "lightsail". The first deployment has to be made by hand; see the README.
+    deploy-lightsail:
+        needs: build
+        runs-on: ubuntu-latest
+        if: github.ref == 'refs/heads/main' && vars.DEPLOY_TARGET == 'lightsail'
+        concurrency:
+          group: lightsail-deploy
+          cancel-in-progress: false
+
+        steps:
+        - uses: actions/checkout@v4
+
+        - name: Install the AWS library
+          run: pip install boto3==1.35.90
+
+        - name: Deploy to AWS
+          env:
+            AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+            AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+            AWS_DEFAULT_REGION: ca-central-1
+          run: python scripts/deploy_lightsail.py nfl-bot "ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"

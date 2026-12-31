@@ -1,0 +1,10 @@
+services:
+  nfl-bot:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "80:5000"
+    env_file:
+      - config/.env
+    environment:
+      HEALTH_WATCHDOG_ENABLED: "true"
