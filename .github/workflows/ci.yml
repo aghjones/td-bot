@@ -150,7 +150,7 @@ jobs:
             file: ./Dockerfile
 
     # Deploys to the container service "td-bot" once the repository variable DEPLOY_TARGET is
-    # "lightsail". The first deployment has to be made by hand; see the README.
+    # "lightsail". The first deployment has to be made by hand.
     deploy-lightsail:
         needs: build
         runs-on: ubuntu-latest
