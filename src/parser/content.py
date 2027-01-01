@@ -38,6 +38,9 @@ class ContentParser:
     """
 
     def __init__(self, game_data : GameData, video_source : VideoSource):
+        """
+        Create a parser that finds and posts the touchdowns of one game.
+        """
         self.game_data     : GameData             = game_data
         self.video_source  : VideoSource          = video_source
         self.highlights    : Dict[str, Highlight] = {}

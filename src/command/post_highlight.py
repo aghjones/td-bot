@@ -16,6 +16,9 @@ class PostHighlight(Command):
     """
 
     def __init__(self, highlight : Highlight):
+        """
+        Create a command that posts the given highlight.
+        """
         self.highlight : Highlight = highlight
         super().__init__("Post Highlight", Priority.NORMAL)
 

@@ -9,6 +9,9 @@ from src.output.bluesky import BlueSky
 
 
 def _make_feed_item(created_at: str, text: str) -> dict:
+	"""
+	Return a fake post from the account's history.
+	"""
 	return {
 		"post": {
 			"record": {
@@ -20,10 +23,17 @@ def _make_feed_item(created_at: str, text: str) -> dict:
 
 
 class TestBlueskySession:
+	"""
+	Tests for how Bluesky's session is used to read the post history.
+	"""
+
 	@patch("src.output.bluesky.schedule.get_current_date", return_value=datetime(2026, 5, 22, 12, 0, 0))
 	@patch("src.output.bluesky.Authentication")
 	@patch("src.output.bluesky.atproto.Client")
 	def test_get_posts_for_reference_day_uses_bearer_token(self, _client_mock, _auth_mock, _date_mock):
+		"""
+		Check that the post history is requested with the session's access token.
+		"""
 		bluesky = BlueSky()
 		bluesky.session = {"did": "did:plc:example"}
 		bluesky._session_tokens = {"access": "token-123", "refresh": "refresh-123"}
@@ -51,6 +61,9 @@ class TestBlueskySession:
 	@patch("src.output.bluesky.Authentication")
 	@patch("src.output.bluesky.atproto.Client")
 	def test_get_posts_for_reference_day_skips_without_access_token(self, _client_mock, _auth_mock, _date_mock):
+		"""
+		Check that the post history is not requested without an access token.
+		"""
 		bluesky = BlueSky()
 		bluesky.session = {"did": "did:plc:example"}
 		bluesky._session_tokens = {}

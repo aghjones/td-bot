@@ -25,19 +25,31 @@ class StubVideoSource(VideoSource):
     """
 
     def __init__(self) -> None:
+        """
+        Create a source without a video that counts how often it is used.
+        """
         self.video : Optional[str] = None
         self.calls : int = 0
 
     def name(self) -> str:
+        """
+        Return the name of this video source.
+        """
         return "stub"
 
     def find(self, game_data : GameData, touchdown : Touchdown) -> Optional[str]:
+        """
+        Count the search, and return the video if there is one.
+        """
         self.calls += 1
         return self.video
 
 
 @pytest.fixture(name="enqueued")
 def fixture_enqueued():
+    """
+    Collect the commands that would be added to the queue, with nothing posted yet.
+    """
     commands : List = []
     with patch("src.parser.content.command_queue.enqueue", side_effect=commands.append), \
          patch("src.parser.content.output.has_posted_today", return_value={"printer": False}):
@@ -45,10 +57,16 @@ def fixture_enqueued():
 
 
 def make_parser(source : VideoSource) -> ContentParser:
+    """
+    Return a parser for the sample game that uses the given video source.
+    """
     return ContentParser(GameData(summary([])), source)
 
 
 def test_waits_for_video_then_posts(enqueued) -> None:
+    """
+    Check that a touchdown is posted once its clip is available, and only once.
+    """
     source = StubVideoSource()
     parser = make_parser(source)
 
@@ -67,6 +85,9 @@ def test_waits_for_video_then_posts(enqueued) -> None:
 
 
 def test_null_source_posts_text_only(enqueued) -> None:
+    """
+    Check that touchdowns are posted without a video when videos are turned off.
+    """
     parser = make_parser(NullVideoSource())
     parser.parse(summary([PLAY]))
     assert len(enqueued) == 1
@@ -74,6 +95,9 @@ def test_null_source_posts_text_only(enqueued) -> None:
 
 
 def test_posts_without_video_after_timeout(enqueued) -> None:
+    """
+    Check that a touchdown is posted without a video once the time limit has passed.
+    """
     parser = make_parser(StubVideoSource())
     parser.video_timeout = timedelta(minutes=30)
     parser.parse(summary([PLAY]))
@@ -86,6 +110,9 @@ def test_posts_without_video_after_timeout(enqueued) -> None:
 
 
 def test_duplicate_on_all_outputs_is_terminal(enqueued) -> None:
+    """
+    Check that a touchdown already posted everywhere is not posted again.
+    """
     parser = make_parser(NullVideoSource())
     with patch("src.parser.content.output.has_posted_today", return_value={"printer": True}):
         parser.parse(summary([PLAY]))
@@ -94,6 +121,9 @@ def test_duplicate_on_all_outputs_is_terminal(enqueued) -> None:
 
 
 def test_retries_after_transient_failure(enqueued) -> None:
+    """
+    Check that a touchdown is posted again after a failed attempt.
+    """
     parser = make_parser(NullVideoSource())
     parser.parse(summary([PLAY]))
     enqueued[0].highlight.post_id = {}  # PostHighlight resets the state after a failure
@@ -102,6 +132,9 @@ def test_retries_after_transient_failure(enqueued) -> None:
 
 
 def test_waits_before_retrying_a_failed_post(enqueued) -> None:
+    """
+    Check that a failed post is not tried again until the delay has passed.
+    """
     parser = make_parser(NullVideoSource())
     parser.parse(summary([PLAY]))
     highlight = enqueued[0].highlight
@@ -117,6 +150,9 @@ def test_waits_before_retrying_a_failed_post(enqueued) -> None:
 
 
 def test_retry_delay_doubles_and_stops(enqueued) -> None:
+    """
+    Check that the delay doubles after each failure, and that the bot stops trying after the limit.
+    """
     parser = make_parser(NullVideoSource())
     parser.parse(summary([PLAY]))
     highlight = enqueued[0].highlight
@@ -136,6 +172,9 @@ def test_retry_delay_doubles_and_stops(enqueued) -> None:
 
 
 def test_corrections_update_unposted_touchdown(enqueued) -> None:
+    """
+    Check that ESPN's corrections are used when the touchdown has not been posted yet.
+    """
     source = StubVideoSource()
     parser = make_parser(source)
     parser.parse(summary([PLAY]))
@@ -147,6 +186,9 @@ def test_corrections_update_unposted_touchdown(enqueued) -> None:
 
 
 def test_get_video_timeout(monkeypatch) -> None:
+    """
+    Check that the time limit is read from the settings, and ignored if it is invalid.
+    """
     # pylint: disable=import-outside-toplevel
     from src.parser.content import get_video_timeout
     monkeypatch.delenv("POST_WITHOUT_VIDEO_AFTER_MINUTES", raising=False)
@@ -158,6 +200,9 @@ def test_get_video_timeout(monkeypatch) -> None:
 
 
 def test_partial_failure_is_retried_only_where_it_failed(enqueued) -> None:
+    """
+    Check that only the output that failed is tried again.
+    """
     source = StubVideoSource()
     source.video = "https://www.nfl.com/videos/abc"
     parser = make_parser(source)
@@ -186,6 +231,9 @@ def test_partial_failure_is_retried_only_where_it_failed(enqueued) -> None:
 
 
 def test_partial_failures_are_given_up_eventually(enqueued) -> None:
+    """
+    Check that the bot stops trying after the limit when one output keeps failing.
+    """
     source = StubVideoSource()
     source.video = "https://www.nfl.com/videos/abc"
     parser = make_parser(source)

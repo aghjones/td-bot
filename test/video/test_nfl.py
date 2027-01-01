@@ -34,11 +34,17 @@ TOUCHDOWN_CLIPS = {
 
 
 def touchdown(play : str) -> Touchdown:
+    """
+    Return a touchdown with the given play number.
+    """
     play_id = GAME_DATA.id + play
     return Touchdown(scoring_play(play_id, "A 1 Yd Rush (B Kick)", HOME_ID, 7, 0))
 
 
 def page_response(status : int = 200, text : str = PAGE) -> MagicMock:
+    """
+    Return a fake response with a game's page.
+    """
     mock = MagicMock()
     mock.status_code = status
     mock.ok = status < 400
@@ -48,11 +54,17 @@ def page_response(status : int = 200, text : str = PAGE) -> MagicMock:
 
 @pytest.fixture(name="get")
 def fixture_get():
+    """
+    Replace the request for the game's page with a fake.
+    """
     with patch("src.video.nfl.requests.get", return_value=page_response()) as get:
         yield get
 
 
 def test_parse_game_page() -> None:
+    """
+    Check that every clip is read from the page, including one for each touchdown.
+    """
     videos = parse_game_page(PAGE)
     assert len(videos) == 25
     in_game = {v["playIds"][0]: v["slug"] for v in videos if v["clipType"] == "In Game Highlight"}
@@ -61,11 +73,17 @@ def test_parse_game_page() -> None:
 
 
 def test_parse_page_without_clips() -> None:
+    """
+    Check that a page without clips, or with invalid data, returns none.
+    """
     assert not parse_game_page("<html>nothing here</html>")
     assert not parse_game_page('<script>self.__next_f.push([1,"broken</script>')
 
 
 def test_play_number() -> None:
+    """
+    Check that the play number is read from ESPN's play ID.
+    """
     assert play_number(GAME_DATA, touchdown("1085")) == "1085"
     assert play_number(GAME_DATA, touchdown("0675")) == "675"
     other = Touchdown(scoring_play("999", "A 1 Yd Rush", HOME_ID, 7, 0))
@@ -73,6 +91,9 @@ def test_play_number() -> None:
 
 
 def test_game_page_url() -> None:
+    """
+    Check the page's address for the regular season and postseason, and that others have none.
+    """
     assert game_page_url(GAME_DATA) == GAME_PAGE
     assert game_page_url(GameData(summary([], season_type=3))) == \
         "https://www.nfl.com/games/eagles-at-bears-2026-post-3"
@@ -80,6 +101,9 @@ def test_game_page_url() -> None:
 
 
 def test_team_slug() -> None:
+    """
+    Check how a team's name is written in the page's address.
+    """
     team = MagicMock()
     team.team_name = "49ers"
     assert team_slug(team) == "49ers"
@@ -88,6 +112,9 @@ def test_team_slug() -> None:
 
 
 def test_matches_every_touchdown_by_play_id(get) -> None:
+    """
+    Check that every touchdown is matched to its own clip.
+    """
     source = NflVideoSource()
     for play, slug in TOUCHDOWN_CLIPS.items():
         assert source.find(GAME_DATA, touchdown(play)) == VIDEOS + slug
@@ -95,6 +122,9 @@ def test_matches_every_touchdown_by_play_id(get) -> None:
 
 
 def test_clip_is_claimed_once(get) -> None:
+    """
+    Check that a clip is not used for two touchdowns.
+    """
     source = NflVideoSource()
     assert source.find(GAME_DATA, touchdown("1085")) is not None
     assert source.find(GAME_DATA, touchdown("1085")) is None
@@ -102,6 +132,9 @@ def test_clip_is_claimed_once(get) -> None:
 
 
 def test_prefers_in_game_highlight() -> None:
+    """
+    Check that a touchdown's own clip is chosen before a longer highlight that includes it.
+    """
     source = NflVideoSource()
     source.last_listed[GAME_PAGE] = float("inf")
     source.videos[GAME_PAGE] = [
@@ -113,11 +146,17 @@ def test_prefers_in_game_highlight() -> None:
 
 
 def test_no_clip_yet(get) -> None:
+    """
+    Check that None is returned when the touchdown has no clip yet.
+    """
     assert NflVideoSource().find(GAME_DATA, touchdown("9999")) is None
     assert get.call_count == 1
 
 
 def test_page_is_fetched_at_most_every_interval(get) -> None:
+    """
+    Check that the page is not requested again too soon.
+    """
     source = NflVideoSource()
     source.find(GAME_DATA, touchdown("9999"))
     source.find(GAME_DATA, touchdown("9999"))
@@ -126,6 +165,9 @@ def test_page_is_fetched_at_most_every_interval(get) -> None:
 
 @pytest.mark.parametrize("failure", [page_response(503), page_response(text="<html></html>")])
 def test_failed_fetch_keeps_previous_clips(get, failure) -> None:
+    """
+    Check that the clips already found are kept when the page cannot be loaded.
+    """
     source = NflVideoSource()
     source.find(GAME_DATA, touchdown("9999"))
 
@@ -136,5 +178,8 @@ def test_failed_fetch_keeps_previous_clips(get, failure) -> None:
 
 
 def test_network_error(get) -> None:
+    """
+    Check that a network error returns None.
+    """
     get.side_effect = requests.exceptions.ConnectionError("down")
     assert NflVideoSource().find(GAME_DATA, touchdown("1085")) is None

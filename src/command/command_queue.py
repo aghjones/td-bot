@@ -33,9 +33,15 @@ class Shutdown(Command):
     The command used to stop the command queue.
     """
     def __init__(self):
+        """
+        Create a command that stops the command queue.
+        """
         super().__init__("Shutdown", Priority.NORMAL)
 
     def execute(self) -> None:
+        """
+        Stop the command queue by raising a ShutdownException.
+        """
         raise ShutdownException()
 
 
@@ -45,6 +51,9 @@ class CommandQueue:
     """
 
     def __init__(self) -> None:
+        """
+        Create an empty command queue that is not running.
+        """
         self.queue : List[Command] = []
         self.state : State = State.STOPPED
         self.condition : Condition = Condition()

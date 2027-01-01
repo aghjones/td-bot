@@ -12,6 +12,9 @@ import requests
 
 
 def _blocked(*_args, **_kwargs):
+    """
+    Fail like a lost connection, so that tests never reach the network.
+    """
     raise requests.exceptions.ConnectionError("Network access is blocked during tests")
 
 

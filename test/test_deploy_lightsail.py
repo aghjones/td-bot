@@ -16,10 +16,16 @@ OLD       = {"version": 1, "state": "ACTIVE", "createdAt": 0, "containers": {"bo
 
 @pytest.fixture(autouse=True)
 def _no_waiting(monkeypatch):
+    """
+    Skip the waiting between checks of the deployment.
+    """
     monkeypatch.setattr(deploy_lightsail, "POLL_SECONDS", 0)
 
 
 def _client(*states, current=None) -> MagicMock:
+    """
+    Return a fake Lightsail client that reports the given states in order.
+    """
     client = MagicMock()
     client.get_container_services.side_effect = [
         {"containerServices": [state]} for state in ({"currentDeployment": current or OLD}, *states)]

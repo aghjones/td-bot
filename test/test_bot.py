@@ -16,9 +16,15 @@ class _DummyGameThread:
     """
 
     def __init__(self, _game_id: str, _video_source):
+        """
+        Create a game thread that has not started.
+        """
         self.started = False
 
     def start(self) -> None:
+        """
+        Record that the thread was started.
+        """
         self.started = True
 
 
@@ -28,13 +34,22 @@ class _StatusThreadAssertsClearBeforeJoin:
     """
 
     def __init__(self, target):
+        """
+        Keep the function, which is never run.
+        """
         self.target = target
 
     def start(self) -> None:
+        """
+        Do nothing, since this test is only about the order of the steps.
+        """
         # Intentionally do not run the target loop; this is an ordering test.
         return
 
     def join(self) -> None:
+        """
+        Check that the game threads were cleared first.
+        """
         assert bot.threads.is_empty(), "threads must be cleared before status join"
 
 
@@ -52,6 +67,9 @@ def test_check_for_updates_clears_threads_before_join(monkeypatch) -> None:
     monkeypatch.setattr(bot.output, "clear_posts", lambda: None)
 
     def _stop_after_first_cycle() -> None:
+        """
+        End the bot's endless loop after one day.
+        """
         raise RuntimeError("stop-loop")
 
     monkeypatch.setattr(bot, "wait_until_morning", _stop_after_first_cycle)

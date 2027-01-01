@@ -90,6 +90,9 @@ class Tweeter(Outputter):
     user_id : int = 0
 
     def __init__(self) -> None:
+        """
+        Connect to Twitter and load the account's recent posts.
+        """
         super().__init__()
         self.paused_until : Optional[datetime] = None
         self.duplicate_reference_date: datetime = schedule.get_current_date()
@@ -161,6 +164,9 @@ class Tweeter(Outputter):
         original_request = self.client.session.request
 
         def request_with_timeout(*args, **kwargs):
+            """
+            Send a request with the default timeout, unless it already has one.
+            """
             kwargs.setdefault("timeout", TWITTER_REQUEST_TIMEOUT_SECONDS)
             return original_request(*args, **kwargs)
 

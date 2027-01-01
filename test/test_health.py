@@ -16,6 +16,9 @@ class _ProcessExit(Exception):
 
 
 def _config(failures: int) -> HealthConfig:
+    """
+    Return health settings without any delays.
+    """
     return HealthConfig(
         timeout_seconds=0.0,
         watchdog_enabled=True,
@@ -26,6 +29,9 @@ def _config(failures: int) -> HealthConfig:
 
 
 def _raise_exit(code: int) -> None:
+    """
+    Raise an error instead of ending the process.
+    """
     raise _ProcessExit(code)
 
 
@@ -37,6 +43,9 @@ def test_watchdog_exits_after_consecutive_failures(monkeypatch) -> None:
     calls = []
 
     def _failing_check(_timeout: float) -> bool:
+        """
+        Count the check, and report that the bot is not healthy.
+        """
         calls.append(1)
         return False
 
@@ -59,6 +68,9 @@ def test_watchdog_resets_after_recovery(monkeypatch) -> None:
     results = iter([False, False, True, False, False, True, False, False, False])
 
     def _check(_timeout: float) -> bool:
+        """
+        Return the next result in the list.
+        """
         return next(results)
 
     monkeypatch.setattr(health, "HEALTH_CONFIG", _config(failures=3))

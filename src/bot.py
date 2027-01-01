@@ -3,6 +3,7 @@ This module handles the main logic to check for game updates.
 """
 
 from datetime import datetime, timedelta
+from functools import cache
 from threading import Thread
 from typing import List, Optional
 import pause
@@ -26,18 +27,15 @@ from src.video.source import VideoSource
 
 threads : ThreadList = ThreadList()
 
-_video_source : Optional[VideoSource] = None
 
-
+@cache
 def get_video_source() -> VideoSource:
     """
     Return the video source shared by all games, so a video is never claimed by two games.
     """
-    global _video_source # pylint: disable=global-statement
-    if _video_source is None:
-        _video_source = create_video_source()
-        log.info("Using video source: " + _video_source.name())
-    return _video_source
+    source = create_video_source()
+    log.info("Using video source: " + source.name())
+    return source
 
 
 def wait_until_morning() -> None:

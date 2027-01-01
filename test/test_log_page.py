@@ -12,6 +12,9 @@ GOOD = {"Authorization": "Bearer secret"}
 
 @pytest.fixture(name="client")
 def _client(tmp_path, monkeypatch):
+    """
+    Return a client for an app with two sample logs and a token.
+    """
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("DASHBOARD_TOKEN", "secret")
     (tmp_path / "bot.log").write_bytes("today é\n".encode())
@@ -26,6 +29,9 @@ def _client(tmp_path, monkeypatch):
     {"Authorization": "Bearer secr\xe9t"},
 ])
 def test_wrong_token_is_refused(client, headers):
+    """
+    Check that the log is not shown without the right token.
+    """
     response = client.get("/logs", headers=headers)
     assert response.status_code == 403
     assert b"today" not in response.data
@@ -33,6 +39,9 @@ def test_wrong_token_is_refused(client, headers):
 
 @pytest.mark.parametrize("token", [None, "", " "])
 def test_nobody_is_allowed_without_a_configured_token(client, monkeypatch, token):
+    """
+    Check that the log is not shown to anyone when no token is set.
+    """
     if token is None:
         monkeypatch.delenv("DASHBOARD_TOKEN")
     else:
@@ -42,6 +51,9 @@ def test_nobody_is_allowed_without_a_configured_token(client, monkeypatch, token
 
 
 def test_current_and_previous_logs(client):
+    """
+    Check that the current and previous logs can be read.
+    """
     response = client.get("/logs", headers=GOOD)
     assert response.text == "today é\n"
     assert response.mimetype == "text/plain"
@@ -49,12 +61,18 @@ def test_current_and_previous_logs(client):
 
 
 def test_missing_log_is_empty(client, tmp_path):
+    """
+    Check that a log that does not exist is shown as empty.
+    """
     (tmp_path / "bot.log.1").unlink()
     response = client.get("/logs?previous=1", headers=GOOD)
     assert (response.status_code, response.text) == (200, "")
 
 
 def test_long_log_is_cut_at_a_complete_line(tmp_path):
+    """
+    Check that only the end of a long log is shown, starting at a complete line.
+    """
     file = tmp_path / "long.log"
     file.write_bytes(b"first\nsecond\nthird\n")
     assert log_page.read_end(str(file), 9) == "third\n"

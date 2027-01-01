@@ -11,6 +11,9 @@ from src.config.health import load_health_config
 
 
 def test_defaults_and_overrides(monkeypatch):
+    """
+    Check the default health settings, and that they can be changed.
+    """
     for name in ("TIMEOUT_SECONDS", "WATCHDOG_ENABLED", "WATCHDOG_FAILURES"):
         monkeypatch.delenv("HEALTH_" + name, raising=False)
     config = load_health_config()
@@ -23,6 +26,9 @@ def test_defaults_and_overrides(monkeypatch):
 
 
 def test_invalid_values_use_the_defaults(monkeypatch):
+    """
+    Check that the defaults are used when the settings are invalid.
+    """
     for name in ("TIMEOUT_SECONDS", "WATCHDOG_ENABLED", "WATCHDOG_FAILURES"):
         monkeypatch.setenv("HEALTH_" + name, "bad")
     config = load_health_config()
@@ -32,11 +38,17 @@ def test_invalid_values_use_the_defaults(monkeypatch):
 
 @pytest.mark.parametrize("value,expected", [("Yes", True), ("0", False)])
 def test_watchdog_switch(monkeypatch, value, expected):
+    """
+    Check the values that turn the watchdog on or off.
+    """
     monkeypatch.setenv("HEALTH_WATCHDOG_ENABLED", value)
     assert load_health_config().watchdog_enabled is expected
 
 
 @pytest.mark.parametrize("healthy,status", [(True, 200), (False, 503)])
 def test_endpoint(healthy, status):
+    """
+    Check that the health page's status code matches the bot's health.
+    """
     with patch.object(health.bot, "check_health", return_value=healthy):
         assert health.health()[1] == status

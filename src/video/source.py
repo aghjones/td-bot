@@ -35,7 +35,13 @@ class NullVideoSource(VideoSource):
     """
 
     def name(self) -> str:
+        """
+        Return the name of this video source.
+        """
         return "none"
 
     def find(self, game_data : GameData, touchdown : Touchdown) -> Optional[str]:
+        """
+        Return None, since this source never has a video.
+        """
         return None

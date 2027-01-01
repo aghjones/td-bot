@@ -21,9 +21,15 @@ class Stall(Command):
     """
 
     def __init__(self) -> None:
+        """
+        Create a command that never finishes.
+        """
         super().__init__("Stall", Priority.NORMAL)
 
     def execute(self) -> None:
+        """
+        Block the command queue forever.
+        """
         log.info("Stalling the command queue.")
         threading.Event().wait()
 

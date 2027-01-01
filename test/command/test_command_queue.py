@@ -47,9 +47,15 @@ class _FailingCommand(Command):
     A command that raises when executed.
     """
     def __init__(self) -> None:
+        """
+        Create a command that always fails.
+        """
         super().__init__("Failing", Priority.NORMAL)
 
     def execute(self) -> None:
+        """
+        Fail with a simulated network timeout.
+        """
         raise TimeoutError("simulated network timeout")
 
 

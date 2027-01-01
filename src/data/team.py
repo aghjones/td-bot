@@ -47,6 +47,9 @@ class Team:
     """
 
     def __init__(self, data : Any) -> None:
+        """
+        Read a team's names from ESPN's data and look up its hashtag.
+        """
         team = data["team"]
         self._id           : str = str(team["id"])
         self._abbreviation : str = team["abbreviation"]

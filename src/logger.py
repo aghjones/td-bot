@@ -16,6 +16,9 @@ class Logger:
     """
 
     def __init__(self):
+        """
+        Write log messages to both the console and the log file.
+        """
 
         self.logger = logging.getLogger()
         self.logger.setLevel(logging.INFO)

@@ -16,6 +16,9 @@ class Outputter(ABC):
     posts : List[str] = []
 
     def __init__(self):
+        """
+        Create an output with no posts.
+        """
         self.posts = []
 
     @abstractmethod

@@ -15,6 +15,9 @@ class CheckGameStatus(Command):
     """
 
     def __init__(self, threads : List[GameThread]):
+        """
+        Create a command that checks the given game threads.
+        """
         super().__init__("Check Game Status", Priority.NORMAL)
         self.threads : List[GameThread] = threads
 

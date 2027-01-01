@@ -170,6 +170,10 @@ class Touchdown:
 
 
     def __eq__(self, other) -> bool:
+        """
+        Return whether both are the same touchdown with the same details, so that corrections are
+        noticed.
+        """
         return (isinstance(other, Touchdown) and
                 self.id == other.id and
                 self.text == other.text and
@@ -180,6 +184,9 @@ class Touchdown:
 
 
     def __str__(self) -> str:
+        """
+        Return the touchdown's ID and play text, for the log.
+        """
         return "Touchdown(" + self.id + ": " + self.text + ")"
 
 

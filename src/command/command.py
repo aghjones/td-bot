@@ -20,11 +20,17 @@ class Command(ABC):
     """
 
     def __init__(self, name : str, priority : Priority):
+        """
+        Create a command with a name and a priority.
+        """
         self.name     : str      = name
         self.priority : Priority = priority
 
 
     def __str__(self) -> str:
+        """
+        Return the command's name, for the log.
+        """
         return "Command: " + self.name
 
 
@@ -36,4 +42,7 @@ class Command(ABC):
 
 
     def __lt__(self, other) -> bool:
+        """
+        Return whether this command should run after the other one.
+        """
         return self.priority == Priority.NORMAL and other.priority != Priority.NORMAL

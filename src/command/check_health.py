@@ -14,6 +14,9 @@ class CheckHealth(Command):
     """
 
     def __init__(self):
+        """
+        Create a command with an event that is set once the command runs.
+        """
         super().__init__("Check Health", Priority.HIGH)
         self._event = threading.Event()
 

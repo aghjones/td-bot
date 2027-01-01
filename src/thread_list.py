@@ -11,6 +11,9 @@ class ThreadList:
     """
 
     def __init__(self) -> None:
+        """
+        Create an empty list of game threads.
+        """
         self.threads : List[GameThread] = []
 
     def set(self, threads : List[GameThread]) -> None:

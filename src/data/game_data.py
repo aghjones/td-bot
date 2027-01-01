@@ -21,6 +21,9 @@ class GameData:
     """
 
     def __init__(self, summary : Any) -> None:
+        """
+        Read the teams, date, season and week from an ESPN game summary.
+        """
         header      = summary["header"]
         competition = header["competitions"][0]
         competitors = competition["competitors"]

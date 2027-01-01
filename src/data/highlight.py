@@ -38,6 +38,9 @@ class Highlight:
     """
 
     def __init__(self, game_data : GameData, touchdown : Touchdown) -> None:
+        """
+        Create a highlight for a touchdown that has not been posted yet.
+        """
         self.game_data  : GameData                            = game_data
         self.touchdown  : Touchdown                           = touchdown
         self.video      : Optional[str]                       = None
@@ -105,6 +108,9 @@ class Highlight:
 
 
     def _values(self) -> Dict[str, object]:
+        """
+        Return the values that can be used in the text of a post.
+        """
         touchdown = self.touchdown
         team      = self.game_data.get_team(touchdown.team_id)
         yards     = touchdown.yards if touchdown.yards is not None else 0

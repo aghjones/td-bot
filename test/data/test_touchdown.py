@@ -9,10 +9,16 @@ from test.fixtures import AWAY_ID, HOME_ID, scoring_play, summary
 
 
 def make(text : str, quarter : int = 1, clock : str = "8:47") -> Touchdown:
+    """
+    Return a touchdown with the given play text.
+    """
     return Touchdown(scoring_play("1", text, HOME_ID, 7, 0, quarter, clock))
 
 
 def test_passing_touchdown() -> None:
+    """
+    Check that the receiver, passer and yards are read from a passing touchdown.
+    """
     touchdown = make("Luther Burden III 8 Yd pass from Case Keenum (Cairo Santos Kick)")
     assert touchdown.kind == Kind.PASSING
     assert touchdown.player == "Luther Burden III"
@@ -22,6 +28,9 @@ def test_passing_touchdown() -> None:
 
 
 def test_rushing_touchdown() -> None:
+    """
+    Check that the player and yards are read from a rushing touchdown.
+    """
     touchdown = make("Jalen Hurts 1 Yd Rush (Jake Elliott Kick)")
     assert touchdown.kind == Kind.RUSHING
     assert touchdown.player == "Jalen Hurts"
@@ -30,6 +39,9 @@ def test_rushing_touchdown() -> None:
 
 
 def test_return_touchdown() -> None:
+    """
+    Check that the player, yards and type of play are read from an interception return.
+    """
     touchdown = make("T.J. Watt 35 Yd Interception Return (Chris Boswell Kick)")
     assert touchdown.kind == Kind.OTHER
     assert touchdown.player == "T.J. Watt"
@@ -38,6 +50,9 @@ def test_return_touchdown() -> None:
 
 
 def test_failed_extra_point_and_two_point_conversion_are_ignored() -> None:
+    """
+    Check that the extra point or two-point conversion does not affect the touchdown's details.
+    """
     failed = make("Kain Medrano 50 Yd Interception Return (Drew Stevens PAT Failed)")
     assert failed.player == "Kain Medrano"
     two_point = make("Pat Freiermuth 3 Yd pass from Aaron Rodgers "
@@ -47,12 +62,18 @@ def test_failed_extra_point_and_two_point_conversion_are_ignored() -> None:
 
 
 def test_extra_point_not_yet_attempted() -> None:
+    """
+    Check that a touchdown is read correctly before the extra point is attempted.
+    """
     touchdown = make("Luther Burden III 8 Yd pass from Case Keenum")
     assert touchdown.kind == Kind.PASSING
     assert touchdown.passer == "Case Keenum"
 
 
 def test_unparseable_play_is_unknown() -> None:
+    """
+    Check that a play in an unexpected format is marked as unknown.
+    """
     touchdown = make("Brock Purdy complete pass to Mike Evans for 2 yards, lateral to "
                      "Deebo Samuel for 80 yards (Eddy Pineiro Kick)")
     assert touchdown.kind == Kind.UNKNOWN
@@ -60,6 +81,9 @@ def test_unparseable_play_is_unknown() -> None:
 
 
 def test_strip_extra_point() -> None:
+    """
+    Check that the extra point is removed from the play text.
+    """
     assert strip_extra_point("A 1 Yd Rush (B Kick)") == "A 1 Yd Rush"
     assert strip_extra_point("A 1 Yd Rush") == "A 1 Yd Rush"
 
@@ -68,6 +92,9 @@ def test_strip_extra_point() -> None:
     (1, "1st"), (2, "2nd"), (3, "3rd"), (4, "4th"), (11, "11th"), (12, "12th"), (21, "21st"),
 ])
 def test_ordinal(number : int, expected : str) -> None:
+    """
+    Check that numbers are written as 1st, 2nd, 3rd and so on.
+    """
     assert ordinal(number) == expected
 
 
@@ -79,10 +106,16 @@ def test_ordinal(number : int, expected : str) -> None:
     (6, "1:00", "with 1:00 left in the 2nd overtime"),
 ])
 def test_time_string(quarter : int, clock : str, expected : str) -> None:
+    """
+    Check how the time left in each quarter is written.
+    """
     assert make("A 1 Yd Rush", quarter, clock).time_string == expected
 
 
 def test_scores_come_from_play_and_include_conversion() -> None:
+    """
+    Check that field goals are ignored and that each touchdown has the score from its own play.
+    """
     plays = [
         scoring_play("1", "A 8 Yd pass from B (C Kick)", HOME_ID, 7, 0),
         scoring_play("2", "C 29 Yd Field Goal", HOME_ID, 10, 0,
@@ -97,6 +130,9 @@ def test_scores_come_from_play_and_include_conversion() -> None:
 
 
 def test_malformed_plays_are_skipped() -> None:
+    """
+    Check that a play with missing details does not stop the others from being read.
+    """
     plays = [
         {"id": "bad", "scoringType": {"name": "touchdown"}},
         scoring_play("1", "A 1 Yd Rush (B Kick)", AWAY_ID, 0, 7),
@@ -106,6 +142,9 @@ def test_malformed_plays_are_skipped() -> None:
 
 
 def test_equality_tracks_corrections() -> None:
+    """
+    Check that a corrected player or score makes a touchdown different.
+    """
     original  = make("A 1 Yd Rush (B Kick)")
     corrected = make("C 1 Yd Rush (B Kick)")
     assert original == make("A 1 Yd Rush (B Kick)")
@@ -132,6 +171,9 @@ def test_equality_tracks_corrections() -> None:
 ])
 def test_return_touchdowns(text : str, type_text : str, player : str, yards : int,
                            play : str) -> None:
+    """
+    Check the details read from each kind of return touchdown.
+    """
     touchdown = Touchdown(scoring_play("1", text, HOME_ID, 7, 0, type_text=type_text))
     assert (touchdown.kind, touchdown.player, touchdown.yards, touchdown.play_name) == \
         (Kind.OTHER, player, yards, play)
@@ -144,6 +186,9 @@ def test_return_touchdowns(text : str, type_text : str, player : str, yards : in
      "Marshawn Kneeland", "blocked punt recovery"),
 ])
 def test_end_zone_recoveries(text : str, player : str, play : str) -> None:
+    """
+    Check the details read from each kind of end zone recovery.
+    """
     touchdown = make(text)
     assert (touchdown.kind, touchdown.player, touchdown.yards, touchdown.play_name) == \
         (Kind.END_ZONE, player, None, play)

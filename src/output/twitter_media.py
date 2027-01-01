@@ -29,6 +29,9 @@ class CreditsDepleted(Exception):
 
 
 def _error(step : str, response : requests.Response) -> None:
+    """
+    Log a failed upload step. Raises CreditsDepleted if the account is out of credits.
+    """
     log.error("Twitter - media " + step + " failed with status " + str(response.status_code)
               + ": " + response.text[:500])
     if response.status_code == 402:
@@ -36,6 +39,9 @@ def _error(step : str, response : requests.Response) -> None:
 
 
 def _processing_info(payload : Any) -> Optional[dict]:
+    """
+    Return the processing details from Twitter's response, or None if there are none.
+    """
     return (payload or {}).get("data", {}).get("processing_info")
 
 

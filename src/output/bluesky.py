@@ -128,6 +128,9 @@ class BlueSky(Outputter):
     """
 
     def __init__(self) -> None:
+        """
+        Create a Bluesky output that has not signed in yet.
+        """
         super().__init__()
         self.duplicate_reference_date: datetime = schedule.get_current_date()
         self.auth         : Authentication = Authentication()
@@ -392,7 +395,9 @@ class BlueSky(Outputter):
 
 
     def _perform_blob_upload(self, data: bytes) -> Optional[requests.Response]:
-        """Helper method to perform blob upload with retries."""
+        """
+        Upload a video to Bluesky, trying again if it fails.
+        """
         upload_attempts = 3
         response = None
         for attempt in range(1, upload_attempts + 1):

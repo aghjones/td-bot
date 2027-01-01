@@ -8,7 +8,14 @@ from src.output.printer import Printer
 
 
 class TestOutputterDuplicateMatching(unittest.TestCase):
+    """
+    Tests for how duplicate posts are recognized.
+    """
+
     def test_has_posted_matches_by_scoreline_text(self):
+        """
+        Check that posts with the same score line are duplicates, even if the rest is different.
+        """
         outputter = Printer()
         outputter.add_post(
             "Colorado goal!\n\nScored by Someone.\n\nCOL: 4 | MIN: 3\n\n#GoAvsGo"
@@ -19,6 +26,9 @@ class TestOutputterDuplicateMatching(unittest.TestCase):
         self.assertTrue(outputter.has_posted(query))
 
     def test_has_posted_today_falls_back_to_full_text_when_no_scoreline(self):
+        """
+        Check that the full text is compared when a post has no score line.
+        """
         outputter = Printer()
         outputter.add_post("General status post without scoreline")
 

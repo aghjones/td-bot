@@ -19,6 +19,9 @@ def dashboard_only(view : Callable[[], Any]) -> Callable[[], Any]:
     """
     @functools.wraps(view)
     def wrapper() -> Any:
+        """
+        Refuse the request unless it has the dashboard's token.
+        """
         token    = os.getenv(TOKEN_VARIABLE, "").strip()
         provided = request.headers.get("Authorization", "")
         if not token or not hmac.compare_digest(provided.encode(), ("Bearer " + token).encode()):

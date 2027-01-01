@@ -42,6 +42,9 @@ class Output:
     """
 
     def __init__(self) -> None:
+        """
+        Create the enabled outputs.
+        """
         self._dry_run: bool = False
         self._duplicate_reference_date: datetime = schedule.get_current_date()
         self._outputters: List[Outputter] = []

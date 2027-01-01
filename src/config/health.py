@@ -35,6 +35,9 @@ def get_float_env(name: str, default: float) -> float:
 
 
 def _get_int_env(name: str, default: int) -> int:
+    """
+    Read a whole number from an environment variable, using the default if it is missing or invalid.
+    """
     value = os.getenv(name)
     if value is None:
         return default
@@ -46,6 +49,10 @@ def _get_int_env(name: str, default: int) -> int:
 
 
 def _get_bool_env(name: str, default: bool) -> bool:
+    """
+    Read a yes or no setting from an environment variable, using the default if it is missing or
+    invalid.
+    """
     value = os.getenv(name)
     if value is None:
         return default

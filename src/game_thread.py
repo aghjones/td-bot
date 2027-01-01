@@ -31,6 +31,9 @@ class GameThread(Thread):
     """
 
     def __init__(self, game_id : str, video_source : VideoSource) -> None:
+        """
+        Load the game's data and prepare a thread to follow it.
+        """
         self.game_id      : str                     = game_id
         self.game_data    : Optional[GameData]      = parse_game_data(espn.get_summary(game_id))
         self.video_source : VideoSource             = video_source
@@ -45,6 +48,9 @@ class GameThread(Thread):
 
 
     def __str__(self) -> str:
+        """
+        Return the game's ID, for the log.
+        """
         return "GameThread(" + self.game_id + ")"
 
 
@@ -92,6 +98,9 @@ class GameThread(Thread):
 
 
     def _run(self) -> None:
+        """
+        Follow the game from kickoff until it ends, then keep looking for late clips for a while.
+        """
         if self.game_data is None:
             log.error("Could not retrieve game data for game: " + self.game_id)
             return

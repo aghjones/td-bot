@@ -11,6 +11,9 @@ from src.output import output as module
 
 @pytest.fixture(name="outputs")
 def _outputs():
+    """
+    Replace the real outputs with fakes for Bluesky and Twitter.
+    """
     outputs = {}
     for name in ("bluesky", "twitter"):
         outputs[name] = MagicMock()
@@ -22,6 +25,9 @@ def _outputs():
 
 
 def test_reply_is_only_sent_where_the_touchdown_was_posted(outputs):
+    """
+    Check that a reply is only sent to the outputs that have the original post.
+    """
     result = module.reply({"bluesky": {"uri": "u"}, "twitter": None}, "Update")
     assert result == {"bluesky": {"id": "bluesky-reply"}}
     outputs["bluesky"].reply.assert_called_once_with({"uri": "u"}, "Update")
@@ -29,6 +35,9 @@ def test_reply_is_only_sent_where_the_touchdown_was_posted(outputs):
 
 
 def test_post_and_clear_reach_every_output(outputs):
+    """
+    Check that posting and clearing posts are passed on to every output.
+    """
     assert set(module.post("Hello")) == {"bluesky", "twitter"}
     module.clear_posts()
     for output in outputs.values():
@@ -37,6 +46,9 @@ def test_post_and_clear_reach_every_output(outputs):
 
 
 def test_media_is_downloaded_once_and_removed(outputs):
+    """
+    Check that a clip is downloaded once for all outputs, then deleted.
+    """
     with patch.object(module, "video") as video, \
          patch.object(module.os.path, "exists",
                       side_effect=lambda path: not path.startswith("http")):
@@ -52,6 +64,9 @@ def test_media_is_downloaded_once_and_removed(outputs):
 
 
 def test_failed_download_is_not_posted(outputs):
+    """
+    Check that nothing is posted when the clip cannot be downloaded.
+    """
     with patch.object(module, "video") as video:
         video.download.return_value = False
         assert module.post_with_media("Goal", "https://v/1") == {"bluesky": None, "twitter": None}
@@ -61,6 +76,9 @@ def test_failed_download_is_not_posted(outputs):
 
 
 def test_dry_run_only_prints():
+    """
+    Check that a dry run replaces the real outputs with the printer.
+    """
     with patch.object(module, "BlueSky"), patch.object(module, "Tweeter"):
         output = module.Output()
         assert not output.dry_run
@@ -71,6 +89,9 @@ def test_dry_run_only_prints():
 
 
 def test_unavailable_output_counts_as_a_failure(outputs):
+    """
+    Check that an output that is unavailable is recorded as failed.
+    """
     outputs["twitter"].is_available.return_value = False
     with patch.object(module, "tracker") as tracker:
         assert module.post("Hello") == {"bluesky": outputs["bluesky"].post.return_value,
@@ -81,6 +102,9 @@ def test_unavailable_output_counts_as_a_failure(outputs):
 
 
 def test_unavailable_output_that_already_has_the_post_is_not_a_failure(outputs):
+    """
+    Check that an unavailable output is not recorded as failed if it already has the post.
+    """
     outputs["twitter"].is_available.return_value = False
     with patch.object(module, "tracker") as tracker:
         module.post_with_media("Hello", "", {"bluesky": True, "twitter": True})

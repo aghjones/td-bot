@@ -28,6 +28,9 @@ BASE_SLEEP = 0.4
 
 
 def _sleep_backoff(attempt: int) -> None:
+    """
+    Wait before the next attempt. The delay doubles each time, plus a small random amount.
+    """
     sleep_time = BASE_SLEEP * (2 ** (attempt - 1))
     sleep_time += random.uniform(0.05, 0.25)
     time.sleep(sleep_time)

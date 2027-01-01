@@ -55,6 +55,9 @@ class Tracker(logging.Handler):
     """
 
     def __init__(self) -> None:
+        """
+        Create a tracker with no posts, games or errors recorded.
+        """
         super().__init__(logging.ERROR)
         self.started_at : datetime = now()
         self.schedule   : Optional[ScheduleRecord] = None

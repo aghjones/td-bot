@@ -15,6 +15,9 @@ AUTH = OAuth1("ck", "cs", "at", "ats")
 
 
 def response(status : int, payload : Any = None) -> MagicMock:
+    """
+    Return a fake response from Twitter.
+    """
     mock = MagicMock()
     mock.status_code = status
     mock.ok = status < 400
@@ -25,6 +28,9 @@ def response(status : int, payload : Any = None) -> MagicMock:
 
 @pytest.fixture(name="clip")
 def fixture_clip(tmp_path, monkeypatch):
+    """
+    Return the path of a small clip that is uploaded in three chunks.
+    """
     monkeypatch.setattr(twitter_media, "CHUNK_SIZE", 4)
     path = tmp_path / "clip.mp4"
     path.write_bytes(b"0123456789")  # three chunks of up to 4 bytes
@@ -33,6 +39,9 @@ def fixture_clip(tmp_path, monkeypatch):
 
 @pytest.fixture(name="api")
 def fixture_api():
+    """
+    Replace the requests to Twitter with fakes, and skip the waiting.
+    """
     with patch("src.output.twitter_media.requests.post") as post, \
          patch("src.output.twitter_media.requests.get") as get, \
          patch("src.output.twitter_media.time.sleep"):
@@ -40,10 +49,16 @@ def fixture_api():
 
 
 def urls(mock : MagicMock) -> List[str]:
+    """
+    Return the address of each request that was made.
+    """
     return [call.args[0] for call in mock.call_args_list]
 
 
 def test_uploads_in_chunks(clip, api) -> None:
+    """
+    Check that a clip is uploaded in order, one chunk at a time.
+    """
     post, get = api
     post.side_effect = [
         response(200, {"data": {"id": "42"}}),
@@ -60,6 +75,9 @@ def test_uploads_in_chunks(clip, api) -> None:
 
 
 def test_waits_for_processing(clip, api) -> None:
+    """
+    Check that the upload waits until Twitter has processed the video.
+    """
     post, get = api
     post.side_effect = [
         response(200, {"data": {"id": "42"}}),
@@ -76,6 +94,9 @@ def test_waits_for_processing(clip, api) -> None:
 
 
 def test_processing_failure(clip, api) -> None:
+    """
+    Check that None is returned when Twitter cannot process the video.
+    """
     post, _ = api
     post.side_effect = [
         response(200, {"data": {"id": "42"}}),
@@ -86,6 +107,9 @@ def test_processing_failure(clip, api) -> None:
 
 
 def test_initialize_rejected(clip, api) -> None:
+    """
+    Check that the upload stops when Twitter refuses to start it.
+    """
     post, _ = api
     post.return_value = response(403, {"title": "Forbidden"})
     assert upload_video(clip, AUTH) is None
@@ -93,6 +117,9 @@ def test_initialize_rejected(clip, api) -> None:
 
 
 def test_append_failure_stops_upload(clip, api) -> None:
+    """
+    Check that the upload stops when a chunk fails.
+    """
     post, _ = api
     post.side_effect = [response(200, {"data": {"id": "42"}}), response(500)]
     assert upload_video(clip, AUTH) is None
@@ -100,6 +127,9 @@ def test_append_failure_stops_upload(clip, api) -> None:
 
 
 def test_credits_depleted_raises(clip, api) -> None:
+    """
+    Check that running out of credits raises CreditsDepleted.
+    """
     post, _ = api
     post.side_effect = [
         response(200, {"data": {"id": "42"}}),
@@ -111,5 +141,8 @@ def test_credits_depleted_raises(clip, api) -> None:
 
 
 def test_missing_file(api) -> None:
+    """
+    Check that nothing is sent when the file does not exist.
+    """
     assert upload_video("does-not-exist.mp4", AUTH) is None
     api[0].assert_not_called()

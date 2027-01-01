@@ -39,24 +39,39 @@ Check = Dict[str, str]
 
 
 def _check(name : str, state : str, detail : str) -> Check:
+    """
+    Return one check for the status page.
+    """
     return {"name": name, "state": state, "detail": detail}
 
 
 def _iso(time : Optional[datetime]) -> Optional[str]:
+    """
+    Return the time as ISO 8601 text, or None if there is no time.
+    """
     return None if time is None else time.isoformat(timespec="seconds")
 
 
 def _minutes(age : timedelta) -> str:
+    """
+    Return the age in whole minutes, as text.
+    """
     return str(int(age.total_seconds() // 60)) + " min"
 
 
 def _by_age(age : timedelta, warn : timedelta, fail : timedelta) -> str:
+    """
+    Return the state for something of this age: ok, warn or fail.
+    """
     if age >= fail:
         return FAIL
     return WARN if age >= warn else OK
 
 
 def _version() -> str:
+    """
+    Return the short version saved by the deploy, or "dev" if there is none.
+    """
     if not os.path.exists(VERSION_FILE):
         return "dev"
     with open(VERSION_FILE, encoding="utf-8") as file:

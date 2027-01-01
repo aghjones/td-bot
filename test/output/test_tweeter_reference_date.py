@@ -10,7 +10,14 @@ from src.output.tweeter import Tweeter
 
 
 class TestTweeterReferenceDate(unittest.TestCase):
+    """
+    Tests for changing the date that Twitter uses to find duplicates.
+    """
+
     def test_set_duplicate_reference_date_skips_refresh_when_date_is_unchanged(self):
+        """
+        Check that the posts are not loaded again when the date stays the same.
+        """
         tweeter = object.__new__(Tweeter)
         same_date = datetime(2026, 5, 13, tzinfo=timezone.utc)
         tweeter.duplicate_reference_date = same_date
@@ -24,6 +31,9 @@ class TestTweeterReferenceDate(unittest.TestCase):
         self.assertEqual(tweeter.posts, ["existing post"])
 
     def test_set_duplicate_reference_date_refreshes_when_date_changes(self):
+        """
+        Check that the posts are loaded again when the date changes.
+        """
         tweeter = object.__new__(Tweeter)
         initial_date = datetime(2026, 5, 13, tzinfo=timezone.utc)
         target_date = datetime(2026, 5, 14, tzinfo=timezone.utc)

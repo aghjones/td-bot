@@ -16,6 +16,10 @@ DAY = datetime(2026, 12, 20)
 
 
 class _Stop(Exception):
+    """
+    Raised to end the bot's endless loop.
+    """
+
     pass
 
 
@@ -36,17 +40,26 @@ def _run_loop(now, morning):
 
 
 def test_waits_when_finished_before_the_next_morning():
+    """
+    Check that the bot waits for the morning when the games end before then.
+    """
     tomorrow = DAY + timedelta(days=1)
     assert _run_loop(DAY.replace(hour=23), DAY.replace(hour=7)) == 1
     assert _run_loop(tomorrow.replace(hour=1), tomorrow.replace(hour=7)) == 1
 
 
 def test_does_not_skip_a_day_when_finished_after_the_next_morning():
+    """
+    Check that the bot does not wait an extra day when the games end after the next morning.
+    """
     tomorrow = DAY + timedelta(days=1)
     assert _run_loop(tomorrow.replace(hour=8), tomorrow.replace(hour=7)) == 2
 
 
 def test_status_is_checked_until_the_threads_are_cleared():
+    """
+    Check that the games are checked until there are no threads left.
+    """
     with patch.object(bot, "threads") as threads, patch.object(bot, "pause"), \
          patch.object(bot, "command_queue") as queue:
         threads.is_empty.side_effect = [False, True]
@@ -55,6 +68,9 @@ def test_status_is_checked_until_the_threads_are_cleared():
 
 
 def test_health_check():
+    """
+    Check that the bot is healthy when the queue is stopped or answers in time.
+    """
     with patch.object(bot, "command_queue") as queue:
         queue.state = State.STOPPED
         assert bot.check_health()
@@ -65,6 +81,9 @@ def test_health_check():
 
 
 def test_run_for_date():
+    """
+    Check that every game with data is read for a past date, and that the queue is then stopped.
+    """
     with patch.object(bot, "schedule") as schedule, patch.object(bot, "ContentParser") as parser, \
          patch.object(bot, "espn") as espn, patch.object(bot, "output", MagicMock()), \
          patch.object(bot, "command_queue") as queue:

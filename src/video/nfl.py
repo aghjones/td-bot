@@ -128,6 +128,9 @@ class NflVideoSource(VideoSource):
     """
 
     def __init__(self) -> None:
+        """
+        Create a source with no clips listed or claimed yet.
+        """
         self.videos      : Dict[str, List[Any]] = {}
         self.last_listed : Dict[str, float]     = {}
         self.claimed     : Set[str]             = set()
@@ -135,6 +138,9 @@ class NflVideoSource(VideoSource):
 
 
     def name(self) -> str:
+        """
+        Return the name of this video source.
+        """
         return "nfl"
 
 
@@ -167,6 +173,9 @@ class NflVideoSource(VideoSource):
 
 
     def find(self, game_data : GameData, touchdown : Touchdown) -> Optional[str]:
+        """
+        Return the address of the touchdown's NFL.com clip, or None if it is not available yet.
+        """
         play = play_number(game_data, touchdown)
         if play is None:
             log.error("NFL - could not determine play number for " + str(touchdown))
