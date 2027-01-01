@@ -149,12 +149,11 @@ jobs:
             tags: ghcr.io/${{ env.REPO }}:${{ github.sha }}
             file: ./Dockerfile
 
-    # Deploys to the container service "td-bot" once the repository variable DEPLOY_TARGET is
-    # "lightsail". The first deployment has to be made by hand.
+    # Deploys to the container service "td-bot". The first deployment has to be made by hand.
     deploy-lightsail:
         needs: build
         runs-on: ubuntu-latest
-        if: github.ref == 'refs/heads/main' && vars.DEPLOY_TARGET == 'lightsail'
+        if: github.ref == 'refs/heads/main'
         concurrency:
           group: lightsail-deploy
           cancel-in-progress: false
