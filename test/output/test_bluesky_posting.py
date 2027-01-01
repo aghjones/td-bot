@@ -150,6 +150,31 @@ def test_history_is_retried_when_it_could_not_be_loaded(api, bluesky):
     assert bluesky.has_posted_today(TOUCHDOWN)
 
 
+def test_nothing_is_posted_until_the_history_is_loaded(api, bluesky):
+    """
+    Check that nothing is posted while we can't tell what has already been posted.
+    """
+    api.feeds = [requests.exceptions.ConnectionError("down")]
+    assert bluesky.post("Hello") is None
+    assert bluesky.reply(PARENT, "Hello") is None
+    assert bluesky.post_with_media(TOUCHDOWN, "v") is None
+    assert bluesky.reply_with_media(PARENT, TOUCHDOWN, "v") is None
+    assert api.records == []
+
+    api.feeds = [_response(_feed())]
+    assert bluesky.post_with_media(TOUCHDOWN, "v") is not None
+
+
+def test_videos_are_not_posted_twice(api, bluesky):
+    """
+    Check that a video with the same text is not posted again.
+    """
+    assert bluesky.post_with_media(TOUCHDOWN, "v") is not None
+    assert bluesky.post_with_media(TOUCHDOWN, "v") is None
+    assert bluesky.reply_with_media(PARENT, TOUCHDOWN, "v") is None
+    assert len(api.records) == 1
+
+
 def test_post_with_media(api, bluesky):
     """
     Check that a post has its video, aspect ratio and hashtags, and is remembered.

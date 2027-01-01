@@ -3,7 +3,9 @@
 [![CI](https://github.com/aghjones/td-bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aghjones/td-bot/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/aghjones/td-bot/badges/coverage.json)](https://github.com/aghjones/td-bot/actions/workflows/ci.yml)
 
-A Twitter bot that posts highlights when touchdowns are scored in the NFL.
+A Twitter and Bluesky bot that posts highlights when touchdowns are scored in the NFL.
+
+See the bot in action: [@nfltds.aghj.io](https://bsky.app/profile/did:plc:bwfk5n67yg3siyjcbrfa4ocf)
 
 ## How to run unit tests
 

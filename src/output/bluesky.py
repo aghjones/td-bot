@@ -174,13 +174,21 @@ class BlueSky(Outputter):
             self._initialized = True
 
 
+    def is_ready(self) -> bool:
+        """
+        Return whether today's posts have been loaded, trying to load them if not.
+        """
+        self._ensure_initialized()
+        return self._initialized
+
+
     def set_duplicate_reference_date(self, value: datetime) -> None:
         """
-        Set the date used to query duplicate history, then refresh cache.
+        Set the date used to query duplicate history, which is reloaded the next time it is needed.
         """
         self.duplicate_reference_date = value
-        if self._initialized:
-            self.posts = self.get_posts_for_reference_day()
+        self.posts = []
+        self._initialized = False
 
 
     def create_session(self) -> bool:
@@ -268,6 +276,9 @@ class BlueSky(Outputter):
                 record.get("createdAt") == post["createdAt"]):
                 self.add_post(post["text"])
                 return {"uri": found["uri"], "cid": found["cid"]}
+
+        # It may still appear, so load the history again before the next attempt
+        self._initialized = False
         return None
 
 
@@ -325,8 +336,7 @@ class BlueSky(Outputter):
 
         log.info("Bluesky - Post: " + utils.strip_text(text))
 
-        self._ensure_initialized()
-        if self.session is None:
+        if not self.is_ready():
             return None
 
         if len(text) > MAX_LENGTH:
@@ -354,8 +364,7 @@ class BlueSky(Outputter):
 
         log.info("Bluesky - Reply: " + utils.strip_text(text))
 
-        self._ensure_initialized()
-        if self.session is None:
+        if not self.is_ready():
             return None
 
         if parent is None:
@@ -463,7 +472,7 @@ class BlueSky(Outputter):
                 return None
 
             if not response.ok:
-                log.error("Bluesky - Failed to upload blob: " + filename)
+                log.error("Bluesky - Failed to upload blob: " + response.text)
                 return None
 
             blob = response.json()["blob"]
@@ -485,12 +494,15 @@ class BlueSky(Outputter):
 
         log.info("Bluesky - Post with media: " + utils.strip_text(text))
 
-        self._ensure_initialized()
-        if self.session is None:
+        if not self.is_ready():
             return None
 
         if len(text) > MAX_LENGTH:
             log.error("Bluesky - post is longer than the maximum length")
+            return None
+
+        if self.has_posted(text):
+            log.warning("Bluesky - Skipping duplicate post: " + utils.strip_text(text))
             return None
 
         width, height = video.get_aspect_ratio(media)
@@ -524,20 +536,19 @@ class BlueSky(Outputter):
 
         log.info("Bluesky - Reply with media: " + utils.strip_text(text))
 
-        self._ensure_initialized()
-        if self.session is None:
-            return None
-
-        if parent is None:
-            log.error("Bluesky - parent post is missing")
+        if not self.is_ready():
             return None
 
         if len(text) > MAX_LENGTH:
             log.error("Bluesky - post is longer than the maximum length")
             return None
 
-        if "cid" not in parent or "uri" not in parent:
-            log.error("Bluesky - parent post is missing cid or uri")
+        if parent is None or "cid" not in parent or "uri" not in parent:
+            log.error("Bluesky - parent post is missing, or has no cid or uri")
+            return None
+
+        if self.has_posted(text):
+            log.warning("Bluesky - Skipping duplicate post: " + utils.strip_text(text))
             return None
 
         width, height = video.get_aspect_ratio(media)
