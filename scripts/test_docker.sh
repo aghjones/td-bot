@@ -6,11 +6,11 @@
 #
 set -euo pipefail
 
-IMAGE="nfl-bot:test"
-CONTAINER="nfl-bot-test"
+IMAGE="td-bot:test"
+CONTAINER="td-bot-test"
 HEALTH_TIMEOUT_SECONDS=120
 RESTART_TIMEOUT_SECONDS=120
-RESTART_PROJECT="nfl-bot-restart-test"
+RESTART_PROJECT="td-bot-restart-test"
 
 cd "$(dirname "$0")/.."
 
@@ -82,7 +82,7 @@ echo "==> Checking that a stalled command queue restarts the container"
 compose=(docker compose -p "$RESTART_PROJECT"
          -f docker-compose.yml -f scripts/docker-compose.stall.yml)
 "${compose[@]}" up -d --build
-container_id=$("${compose[@]}" ps -q nfl-bot)
+container_id=$("${compose[@]}" ps -q td-bot)
 
 deadline=$((SECONDS + RESTART_TIMEOUT_SECONDS))
 while true; do

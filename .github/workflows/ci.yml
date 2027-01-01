@@ -149,7 +149,7 @@ jobs:
             tags: ghcr.io/${{ env.REPO }}:${{ github.sha }}
             file: ./Dockerfile
 
-    # Deploys to the container service "nfl-bot" once the repository variable DEPLOY_TARGET is
+    # Deploys to the container service "td-bot" once the repository variable DEPLOY_TARGET is
     # "lightsail". The first deployment has to be made by hand; see the README.
     deploy-lightsail:
         needs: build
@@ -170,4 +170,4 @@ jobs:
             AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
             AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
             AWS_DEFAULT_REGION: ca-central-1
-          run: python scripts/deploy_lightsail.py nfl-bot "ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          run: python scripts/deploy_lightsail.py td-bot "ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"

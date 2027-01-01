@@ -1,7 +1,7 @@
 # Override for scripts/test_docker.sh: run the production compose service with
 # a stalled command queue and a fast watchdog, to verify the container restarts.
 services:
-  nfl-bot:
+  td-bot:
     command: ["python", "./stall_queue.py"]
     ports: !reset []
     env_file: !reset []

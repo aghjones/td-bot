@@ -1,4 +1,4 @@
-image_name         := nfl-bot
+image_name         := td-bot
 image_tag          := latest
 
 .PHONY: test

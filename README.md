@@ -1,7 +1,7 @@
-# nfl-bot
+# td-bot
 
-[![CI](https://github.com/aghjones/nfl-bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aghjones/nfl-bot/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/aghjones/nfl-bot/badges/coverage.json)](https://github.com/aghjones/nfl-bot/actions/workflows/ci.yml)
+[![CI](https://github.com/aghjones/td-bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/aghjones/td-bot/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/aghjones/td-bot/badges/coverage.json)](https://github.com/aghjones/td-bot/actions/workflows/ci.yml)
 
 A Twitter and Bluesky bot that posts a highlight of every NFL touchdown. Based on
 [goal-bot](https://github.com/aghjones/goal-bot), the NHL goal bot.
@@ -107,12 +107,12 @@ nobody can open the last two.
 
 Pushing to `main` runs the checks and pushes an image to GitHub's container registry. If the
 repository variable `DEPLOY_TARGET` is `lightsail`, it then updates the image of the Lightsail
-container service `nfl-bot` in `ca-central-1`. All other settings are copied from the deployment
+container service `td-bot` in `ca-central-1`. All other settings are copied from the deployment
 that is already running, so credentials are only kept in Lightsail.
 
 To set it up:
 
-1. Make the `nfl-bot` package public in GitHub, so that Lightsail can download the image.
+1. Make the `td-bot` package public in GitHub, so that Lightsail can download the image.
 2. Create the container service and make its first deployment by hand, with port 5000 open and the
    settings from `.env.example`. Also set `HEALTH_WATCHDOG_ENABLED=true` and
    `START_DELAY_SECONDS=120`, since Lightsail runs the old and new copies together for a while.

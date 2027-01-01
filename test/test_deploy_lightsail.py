@@ -34,9 +34,9 @@ def test_only_the_image_changes_and_secrets_are_not_printed(capsys):
     """
     client = _client({"currentDeployment": OLD, "nextDeployment": {"version": 2}},
                      {"currentDeployment": {"version": 2}})
-    deploy(client, "nfl-bot", "bot:new")
+    deploy(client, "td-bot", "bot:new")
     client.create_container_service_deployment.assert_called_once_with(
-        serviceName="nfl-bot", containers={"bot": {**CONTAINER, "image": "bot:new"}})
+        serviceName="td-bot", containers={"bot": {**CONTAINER, "image": "bot:new"}})
     assert "secret" not in capsys.readouterr().out
 
 
@@ -46,7 +46,7 @@ def test_public_endpoint_is_kept():
     """
     endpoint = {"containerName": "bot", "containerPort": 80, "healthCheck": {"path": "/health"}}
     client   = _client({"currentDeployment": {"version": 2}}, current={**OLD, "publicEndpoint": endpoint})
-    deploy(client, "nfl-bot", "bot:new")
+    deploy(client, "td-bot", "bot:new")
     request = client.create_container_service_deployment.call_args.kwargs
     assert request["publicEndpoint"] == endpoint
 
@@ -56,7 +56,7 @@ def test_failed_deployment_fails_the_job():
     Lightsail goes back to the previous version when a deployment fails.
     """
     with pytest.raises(SystemExit, match="failed"):
-        deploy(_client({"currentDeployment": OLD}), "nfl-bot", "bot:new")
+        deploy(_client({"currentDeployment": OLD}), "td-bot", "bot:new")
 
 
 def test_first_deployment_has_to_be_made_by_hand():
@@ -66,5 +66,5 @@ def test_first_deployment_has_to_be_made_by_hand():
     client = MagicMock()
     client.get_container_services.return_value = {"containerServices": [{"state": "READY"}]}
     with pytest.raises(SystemExit, match="exactly one container"):
-        deploy(client, "nfl-bot", "bot:new")
+        deploy(client, "td-bot", "bot:new")
     client.create_container_service_deployment.assert_not_called()
