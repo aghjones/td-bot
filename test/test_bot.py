@@ -10,7 +10,7 @@ from src import bot
 from src.thread_list import ThreadList
 
 
-class _DummyGameThread:
+class _DummyGameThread: # pylint: disable=too-few-public-methods
     """
     Minimal game thread stub for the update loop test.
     """

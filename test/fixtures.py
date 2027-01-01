@@ -8,6 +8,7 @@ HOME_ID = "3"
 AWAY_ID = "21"
 
 
+# pylint: disable-next=too-many-arguments,too-many-positional-arguments
 def scoring_play(play_id : str, text : str, team_id : str, home : int, away : int,
                  quarter : int = 1, clock : str = "8:47",
                  scoring_type : str = "touchdown",
@@ -28,7 +29,8 @@ def scoring_play(play_id : str, text : str, team_id : str, home : int, away : in
     }
 
 
-def summary(plays : List[Dict[str, Any]], state : str = "in", season_type : int = 2) -> Dict[str, Any]:
+def summary(plays : List[Dict[str, Any]], state : str = "in",
+            season_type : int = 2) -> Dict[str, Any]:
     """
     Return an ESPN game summary for an Eagles at Bears game.
     """

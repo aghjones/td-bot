@@ -138,7 +138,8 @@ def test_prefers_in_game_highlight() -> None:
     source = NflVideoSource()
     source.last_listed[GAME_PAGE] = float("inf")
     source.videos[GAME_PAGE] = [
-        {"id": "recap", "slug": "recap", "playIds": ["675", "1085"], "clipType": "Player Highlight"},
+        {"id": "recap", "slug": "recap", "playIds": ["675", "1085"],
+         "clipType": "Player Highlight"},
         {"id": "td", "slug": "td", "playIds": ["1085"], "clipType": "In Game Highlight"},
     ]
     assert source.find(GAME_DATA, touchdown("1085")) == VIDEOS + "td"

@@ -81,8 +81,10 @@ class TestOutputMediaDuplicates(unittest.TestCase):
         """
         self.twitter_outputter = _FakeOutputter("twitter")
         self.bluesky_outputter = _FakeOutputter("bluesky")
-        output_module.output._outputters = [
-            self.bluesky_outputter, self.twitter_outputter] # type: ignore[list-item]
+        patcher = patch.object(output_module.output, "_outputters",
+                               [self.bluesky_outputter, self.twitter_outputter])
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     @patch("src.output.output._download_media_once", return_value="local.mp4")
     @patch("src.output.output._is_remote_media", return_value=False)
@@ -120,7 +122,8 @@ class TestOutputMediaDuplicates(unittest.TestCase):
 
     @patch("src.output.output._download_media_once", return_value=None)
     @patch("src.output.output._is_remote_media", return_value=False)
-    def test_post_with_media_missing_local_file_skips_all_outputs(self, _remote_mock, download_mock):
+    def test_post_with_media_missing_local_file_skips_all_outputs(
+            self, _remote_mock, download_mock):
         """
         Check that nothing is posted when the video file does not exist.
         """
@@ -157,7 +160,8 @@ class TestOutputMediaDuplicates(unittest.TestCase):
 
     @patch("src.output.output._download_media_once", return_value=None)
     @patch("src.output.output._is_remote_media", return_value=False)
-    def test_reply_with_media_missing_local_file_skips_all_outputs(self, _remote_mock, download_mock):
+    def test_reply_with_media_missing_local_file_skips_all_outputs(
+            self, _remote_mock, download_mock):
         """
         Check that no reply is sent when the video file does not exist.
         """

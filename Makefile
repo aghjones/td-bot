@@ -12,7 +12,7 @@ coverage:
 
 .PHONY: lint
 lint:
-	python -m pylint main.py src/
+	python -m pylint main.py scripts/ src/ test/
 
 .PHONY: analyze
 analyze:

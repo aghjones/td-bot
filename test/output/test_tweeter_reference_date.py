@@ -40,7 +40,8 @@ class TestTweeterReferenceDate(unittest.TestCase):
         tweeter.duplicate_reference_date = initial_date
         tweeter.posts = ["existing post"]
 
-        with patch.object(tweeter, "get_posts_for_reference_day", return_value=["refreshed post"]) as fetch_mock:
+        with patch.object(tweeter, "get_posts_for_reference_day",
+                          return_value=["refreshed post"]) as fetch_mock:
             tweeter.set_duplicate_reference_date(target_date)
 
         fetch_mock.assert_called_once_with()

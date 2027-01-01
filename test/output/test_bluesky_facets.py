@@ -156,7 +156,7 @@ class TestBlueskyFacets:
         get_tag_indices returns an empty list when no hashtags are present.
         """
         text = "This text has no tags."
-        assert get_tag_indices(text) == []
+        assert len(get_tag_indices(text)) == 0
 
     def test_parse_tags_single(self):
         """
@@ -185,4 +185,4 @@ class TestBlueskyFacets:
         parse_tags returns an empty list when no hashtags are present.
         """
         text = "This text has no tags."
-        assert parse_tags(text) == []
+        assert len(parse_tags(text)) == 0

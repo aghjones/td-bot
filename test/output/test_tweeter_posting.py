@@ -44,7 +44,7 @@ def test_startup_survives_twitter_being_unavailable(client, error):
     client.get_me.side_effect = error
     client.get_users_tweets.side_effect = error
     tweeter = Tweeter()
-    assert tweeter.posts == []
+    assert len(tweeter.posts) == 0
     assert tweeter.name() == "twitter"
 
 

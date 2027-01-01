@@ -104,7 +104,7 @@ class TestOutputReferenceDate(unittest.TestCase):
         mock_tweeter.side_effect = [twitter_initial, twitter_updated]
 
         output = Output()
-        initial_reference_date = output._duplicate_reference_date
+        initial_reference_date = output._duplicate_reference_date # pylint: disable=protected-access
         target_date = datetime(2026, 5, 4, tzinfo=timezone.utc)
 
         output.set_duplicate_reference_date(target_date)

@@ -25,8 +25,8 @@ def _client(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("headers", [
-    {}, {"Authorization": "secret"}, {"Authorization": "Bearer wrong"}, {"Authorization": "Bearer "},
-    {"Authorization": "Bearer secr\xe9t"},
+    {}, {"Authorization": "secret"}, {"Authorization": "Bearer wrong"},
+    {"Authorization": "Bearer "}, {"Authorization": "Bearer secr\xe9t"},
 ])
 def test_wrong_token_is_refused(client, headers):
     """

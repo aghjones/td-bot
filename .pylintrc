@@ -388,7 +388,9 @@ int-import-graph=
 known-standard-library=
 
 # Force import order to recognize a module as part of a third party library.
-known-third-party=enchant
+# "test" is listed because Python has a built-in package with the same name, and "src" so that
+# the two can be imported in alphabetical order.
+known-third-party=src,test
 
 # Couples of modules and preferred modules, separated by a comma.
 preferred-modules=

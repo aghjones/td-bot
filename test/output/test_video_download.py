@@ -28,7 +28,7 @@ def test_download_runs_ytdlp_in_a_separate_process(tmp_path) -> None:
     """
     filename = str(tmp_path / "clip.mp4")
 
-    def run(command, **_kwargs):
+    def run(_command, **_kwargs):
         """
         Write the clip, as yt-dlp would.
         """

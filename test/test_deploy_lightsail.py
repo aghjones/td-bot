@@ -28,7 +28,8 @@ def _client(*states, current=None) -> MagicMock:
     """
     client = MagicMock()
     client.get_container_services.side_effect = [
-        {"containerServices": [state]} for state in ({"currentDeployment": current or OLD}, *states)]
+        {"containerServices": [state]}
+        for state in ({"currentDeployment": current or OLD}, *states)]
     client.create_container_service_deployment.return_value = {
         "containerService": {"nextDeployment": {"version": 2}}}
     return client
@@ -51,7 +52,8 @@ def test_public_endpoint_is_kept():
     A service with a public address should keep it.
     """
     endpoint = {"containerName": "bot", "containerPort": 80, "healthCheck": {"path": "/health"}}
-    client   = _client({"currentDeployment": {"version": 2}}, current={**OLD, "publicEndpoint": endpoint})
+    client   = _client({"currentDeployment": {"version": 2}},
+                       current={**OLD, "publicEndpoint": endpoint})
     deploy(client, "td-bot", "bot:new")
     request = client.create_container_service_deployment.call_args.kwargs
     assert request["publicEndpoint"] == endpoint

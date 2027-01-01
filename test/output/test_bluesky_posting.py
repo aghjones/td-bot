@@ -67,7 +67,7 @@ class _Api:
             self.records.append(kwargs["json"]["record"])
             result = self.create
         if isinstance(result, Exception):
-            raise result
+            raise result # pylint: disable=raising-non-exception
         return result
 
     def get(self, _url, **kwargs):
@@ -154,7 +154,8 @@ def test_post_with_media(api, bluesky):
     """
     Check that a post has its video, aspect ratio and hashtags, and is remembered.
     """
-    assert bluesky.post_with_media(TOUCHDOWN, "https://video") == {"uri": "new-uri", "cid": "new-cid"}
+    post = bluesky.post_with_media(TOUCHDOWN, "https://video")
+    assert post == {"uri": "new-uri", "cid": "new-cid"}
     assert api.records[0]["embed"]["video"] == {"ref": "blob"}
     assert api.records[0]["embed"]["aspectRatio"] == {"width": 1280, "height": 720}
     assert api.records[0]["facets"][0]["features"][0]["tag"] == "PHIvsCHI"

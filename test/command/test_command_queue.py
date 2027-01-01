@@ -42,7 +42,7 @@ def test_health_check_passes_when_queue_not_running(monkeypatch) -> None:
     assert bot.check_health() is True
 
 
-class _FailingCommand(Command):
+class _FailingCommand(Command): # pylint: disable=too-few-public-methods
     """
     A command that raises when executed.
     """

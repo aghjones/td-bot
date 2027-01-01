@@ -20,8 +20,6 @@ class _Stop(Exception):
     Raised to end the bot's endless loop.
     """
 
-    pass
-
 
 def _run_loop(now, morning):
     """

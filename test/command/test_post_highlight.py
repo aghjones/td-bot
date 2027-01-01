@@ -58,7 +58,8 @@ class TestPostHighlight(unittest.TestCase):
 
     @patch("src.command.post_highlight.output.post_with_media")
     @patch("src.command.post_highlight.output.has_posted_today")
-    def test_transient_failure_resets_post_id_for_retry(self, has_posted_today_mock, post_with_media_mock):
+    def test_transient_failure_resets_post_id_for_retry(
+            self, has_posted_today_mock, post_with_media_mock):
         """
         Check that a highlight can be tried again after every output fails.
         """
@@ -92,7 +93,8 @@ class TestPostHighlight(unittest.TestCase):
 
     @patch("src.command.post_highlight.output.post_with_media")
     @patch("src.command.post_highlight.output.has_posted_today")
-    def test_partial_duplicate_failure_stops_after_limited_retries(self, has_posted_today_mock, post_with_media_mock):
+    def test_partial_duplicate_failure_stops_after_limited_retries(
+            self, has_posted_today_mock, post_with_media_mock):
         """
         Check that retries stop after the limit when one output keeps failing and the other is a
         duplicate.
@@ -113,7 +115,8 @@ class TestPostHighlight(unittest.TestCase):
 
     @patch("src.command.post_highlight.output.post_with_media")
     @patch("src.command.post_highlight.output.has_posted_today")
-    def test_partial_failure_retries_only_the_failed_output(self, has_posted_today_mock, post_with_media_mock):
+    def test_partial_failure_retries_only_the_failed_output(
+            self, has_posted_today_mock, post_with_media_mock):
         """
         Check that a retry only posts to the output that failed.
         """
@@ -129,12 +132,14 @@ class TestPostHighlight(unittest.TestCase):
         post_with_media_mock.return_value = {"bluesky": {"uri": "u"}, "twitter": None}
         PostHighlight(highlight).execute()
 
-        self.assertEqual(post_with_media_mock.call_args.args[2], {"bluesky": False, "twitter": True})
+        self.assertEqual(post_with_media_mock.call_args.args[2],
+                         {"bluesky": False, "twitter": True})
         self.assertEqual(highlight.post_id, {"bluesky": {"uri": "u"}, "twitter": {"id": "1"}})
 
     @patch("src.command.post_highlight.output.post_with_media")
     @patch("src.command.post_highlight.output.has_posted_today")
-    def test_duplicate_status_is_passed_to_post_with_media(self, has_posted_today_mock, post_with_media_mock):
+    def test_duplicate_status_is_passed_to_post_with_media(
+            self, has_posted_today_mock, post_with_media_mock):
         """
         Check that the duplicate status is reused when posting, instead of being looked up again.
         """

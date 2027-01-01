@@ -58,5 +58,5 @@ def deploy(client : Any, name : str, image : str) -> None:
 
 
 if __name__ == "__main__":
-    import boto3 # Only installed by the deploy job
+    import boto3 # pylint: disable=import-error # Only installed by the deploy job
     deploy(boto3.client("lightsail"), sys.argv[1], sys.argv[2])
